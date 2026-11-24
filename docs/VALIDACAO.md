@@ -28,6 +28,18 @@ Dois testes de regressão verificam o interceptor do Swagger: carregar o contrat
 
 ## Limites da evidência
 
-Não foram executados testes de carga representativa, restauro de backup gerenciado, testes de frontend de negócio, avaliação jurídica/LGPD ou implantação hospedada na Vercel. Docker/Compose estão preparados, mas não foram executados, pois o daemon Docker local estava indisponível; a integração com PostgreSQL foi verificada diretamente. As planilhas completas não foram fornecidas para reproduzir todas as suas linhas.
+Não foram executados testes de carga representativa, restauro de backup gerenciado, uma suíte automatizada E2E do frontend, avaliação jurídica/LGPD ou implantação hospedada na Vercel. Docker/Compose estão preparados, mas não foram executados, pois o daemon Docker local estava indisponível; a integração com PostgreSQL foi verificada diretamente. As planilhas completas não foram fornecidas para reproduzir todas as suas linhas.
 
 O cálculo anual no ano em curso segue os 12 meses da fórmula documentada e deve ser interpretado com a limitação descrita em DECISOES.md. Os pontos em aberto do DRS dependem do professor/RH.
+
+## Frontend Elo — 17/11/2026
+
+Validado localmente com dados fictícios em PGlite em memória, sem alterar o banco persistente da apresentação:
+
+- `npm run check`: 30 testes aprovados e contrato OpenAPI validado. O teste adicional confere a página inicial, os tipos dos assets, a política CSP e a ausência de exposição de arquivos internos.
+- Chrome: login, dashboard com dados reais da API, criação de departamento, edição de nome de colaborador, rejeição de edição sem alterações, busca por nome e recálculo de turnover com preservação dos snapshots.
+- Chrome: listagens de parâmetros, formulário de efetivo inicial, custos e memória de cálculo de um desligamento, registros de absenteísmo.
+- Apresentação visual conferida em desktop e em viewport de 390 × 844, com menu móvel, cartões adaptados e tabelas com rolagem horizontal.
+- GitHub consultado antes das alterações: `main` no commit `d11ab17`, CI concluído com sucesso, sem pull requests abertos. A disponibilização do frontend em uma URL pública depende da implantação descrita em IMPLANTACAO.md.
+
+A suíte PostgreSQL convencional não foi executada novamente nesta revisão. Exportação CSV e demais fluxos de escrita não têm cobertura E2E automatizada.

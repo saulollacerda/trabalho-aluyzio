@@ -3,7 +3,7 @@
   "builds": [{
     "src": "api/index.js",
     "use": "@vercel/node",
-    "config": { "includeFiles": ["src/db/*.sql", "node_modules/@fastify/swagger-ui/static/**"] }
+    "config": { "includeFiles": ["src/db/*.sql", "src/public/**", "node_modules/@fastify/swagger-ui/static/**"] }
   }],
   "routes": [{ "src": "/(.*)", "dest": "/api/index.js" }]
 }

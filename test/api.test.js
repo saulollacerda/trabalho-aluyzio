@@ -146,6 +146,18 @@ test('API, banco relacional e fluxos de aceitação',async t=>{
       '/api/v1/indicadores/recalcular','/api/v1/dashboard']) assert.ok(app.swagger().paths[path],path);
     const docs=await app.inject('/docs/');assert.equal(docs.statusCode,200);assert.match(docs.body,/swagger-ui/);
   });
+  await t.test('frontend público, assets e API compartilham o servidor sem expor arquivos',async()=>{
+    const index=await app.inject('/');
+    assert.equal(index.statusCode,200);assert.match(index.headers['content-type'],/text\/html/);
+    assert.match(index.body,/<html lang="pt-BR">/);assert.match(index.body,/\/assets\/app.js/);
+    assert.match(index.headers['content-security-policy'],/script-src 'self'/);
+    for (const [path,type] of [['/assets/app.js','javascript'],['/assets/app.css','css'],['/assets/favicon.svg','svg']]) {
+      const asset=await app.inject(path);assert.equal(asset.statusCode,200,path);
+      assert.ok(asset.headers['content-type'].includes(type),path);assert.ok(asset.body.length>50,path);
+    }
+    for (const path of ['/assets/unknown.js','/assets/.env','/src/db/database.js'])
+      assert.equal((await app.inject(path)).statusCode,404,path);
+  });
   await t.test('logout revoga sessão no banco',async()=>{
     await ok('POST','/auth/logout');assert.equal((await request('GET','/auth/me')).status,401);
   });

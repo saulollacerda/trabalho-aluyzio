@@ -1,4 +1,4 @@
-# Rastreabilidade da entrega de backend
+# Rastreabilidade da entrega
 
 | Requisitos | Rotas / implementação | Verificação incluída |
 | --- | --- | --- |
@@ -17,8 +17,8 @@
 
 ## Fora da comprovação desta etapa
 
-- RNF01 e RNF06: usabilidade e responsividade da interface de negócio dependem do frontend e dos testes com usuários. Swagger é a interface técnica de demonstração.
-- RF25–RF27: backend fornece dados e séries; gráficos/tabelas visuais da interface final não foram construídos.
+- RNF01 e RNF06: o frontend Elo foi implementado e conferido em desktop e viewport móvel de 390 × 844. A avaliação de usabilidade com usuários continua pendente.
+- RF25–RF27: o frontend apresenta cartões, séries em gráfico, filtros e tabelas ligados ao backend. A validação dos critérios finais com professor/RH continua pendente.
 - RNF02: não foi executada carga representativa para comprovar p95 ≤ 2 s, incluindo cold start hospedado.
 - RNF05: disponibilidade, backups gerenciados, RPO/RTO e restauração ainda dependem do ambiente de hospedagem.
 - RNF08: evolução genérica de indicadores não foi demonstrada por inclusão de um tipo novo sem alteração de código.

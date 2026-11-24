@@ -8,6 +8,7 @@ import { AppError } from './domain/errors.js';
 import { registerAuthentication } from './http/auth.js';
 import { registerRoutes } from './http/routes.js';
 import { swaggerRequestInterceptor } from './http/swagger.js';
+import { registerFrontend } from './http/frontend.js';
 export async function buildApp(db, { logger = false } = {}) {
   const app = Fastify({ logger, bodyLimit: 65536, ajv: { customOptions: { removeAdditional:false, keywords:['example'] } } });
   await app.register(cookie);
@@ -34,7 +35,7 @@ export async function buildApp(db, { logger = false } = {}) {
     reply.code(status).send({ erro:{ codigo,mensagem,campos } });
   });
   app.setNotFoundHandler((_req,reply)=>reply.code(404).send({ erro:{ codigo:'NAO_ENCONTRADO',mensagem:'Rota não encontrada.',campos:{} } }));
-  app.get('/',{ schema:{ hide:true } },async(_req,reply)=>reply.redirect('/docs'));
+  registerFrontend(app);
   app.get('/health',{ schema:{ hide:true } },async()=>{ await db.run(r=>r.one('SELECT 1 AS ok'));return { status:'ok',banco:db.kind }; });
   app.get('/openapi.json',{ schema:{ hide:true } },async()=>app.swagger());
   registerAuthentication(app,db);

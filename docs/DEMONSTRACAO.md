@@ -1,10 +1,12 @@
-# Roteiro de apresentação — backend e Swagger
+# Roteiro de apresentação — Elo, backend e Swagger
 
 Duração sugerida: 8 a 12 minutos. Inicie com `npm start` após `npm run setup`. Abra http://localhost:3000/docs/ e execute login em **01 • Acesso** usando `rh@example.com` / `DemoRH!2026`. As credenciais são exclusivas da demonstração local.
 
+Para apresentar pelo frontend, abra http://localhost:3000/ e faça login com o mesmo acesso. Em Visão geral, selecione outubro/2026 nos dois campos de mês e aplique os filtros. Navegue por Horas extras, Custos de turnover e Indicadores para demonstrar os valores abaixo. Os botões de novo registro abrem formulários; a edição fica nas ações de cada linha. O roteiro técnico a seguir continua disponível pelo Swagger.
+
 ## 1. Explicar a entrega (30 segundos)
 
-“Esta etapa entrega o backend. O Swagger é a interface de demonstração: cada operação envia uma requisição HTTP real, passa pelas validações e grava ou consulta o banco. Os dados são fictícios.”
+“A entrega reúne o frontend Elo e o backend. Tanto as telas quanto o Swagger enviam requisições HTTP reais, passam pelas validações e gravam ou consultam o banco. Os dados são fictícios.”
 
 ## 2. Consultar o dashboard (1 minuto)
 
@@ -26,7 +28,7 @@ Na massa inicial, antes de modificações:
 | Horas extras positivas | 3,50 h / R$ 42,61 |
 | Saldo líquido | 2,50 h / R$ 32,38 |
 
-O turnover elevado é consequência da pequena massa de demonstração. Não é diagnóstico de uma empresa real. O dashboard devolve dados para gráficos; a interface gráfica de negócio pertence a uma etapa futura.
+O turnover elevado é consequência da pequena massa de demonstração. Não é diagnóstico de uma empresa real. O frontend apresenta os dados do dashboard em cartões e gráfico mensal; no Swagger, a mesma informação é exibida em JSON.
 
 ## 3. Demonstrar cálculo de horas extras (2 minutos)
 
