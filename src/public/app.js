@@ -175,6 +175,14 @@ function spreadsheetTable(title, headers, rows) {
 function spreadsheetFigures(title, rows) {
   return spreadsheetTable(title, ['Indicador', 'Valor na planilha'], rows);
 }
+function spreadsheetCostDetail(custos) {
+  return spreadsheetFigures('Custo de turnover · Simulação anual Gupy', [
+    ['Total sem a Gupy', brl(custos.total_sem_gupy)], ['Total com a Gupy', brl(custos.total_com_gupy)],
+    ['Economia simulada', brl(custos.economia)], ['Vaga em aberto', brl(custos.vaga_aberta)],
+    ['Recrutamento', brl(custos.recrutamento)], ['Baixa produtividade', brl(custos.baixa_produtividade)],
+    ['Adaptação', brl(custos.adaptacao)],
+  ]);
+}
 function spreadsheetSeries(turnover, absenteismo) {
   const periods = new Map();
   for (const [key, source] of Object.entries({ turnover, absenteismo })) {
@@ -198,12 +206,6 @@ function spreadsheetDashboard({ turnover, absenteismo, horas_extras: extras, cus
     decimal(t?.entradas_experiencia, 0), t ? percent(t.total) : '—', t ? percent(t.voluntario) : '—',
     t ? percent(t.involuntario) : '—', decimal(a?.dias_uteis, 0), a ? percent(a.indice) : '—',
   ]));
-  const costDetail = spreadsheetFigures('Custo de turnover · Simulação Gupy', [
-    ['Vaga em aberto', brl(custos.vaga_aberta)], ['Recrutamento', brl(custos.recrutamento)],
-    ['Baixa produtividade', brl(custos.baixa_produtividade)], ['Adaptação', brl(custos.adaptacao)],
-    ['Total sem a Gupy', brl(custos.total_sem_gupy)], ['Total com a Gupy', brl(custos.total_com_gupy)],
-    ['Economia simulada', brl(custos.economia)],
-  ]);
   const extraDetail = spreadsheetFigures(`Horas extras · ${month(extras.competencia)}`, [
     ['Horas trabalhadas', decimal(extras.horas_trabalhadas) + ' h'],
     ['Saldo em horas', decimal(extras.saldo_horas) + ' h'], ['Saldo em reais', brl(extras.saldo_reais)],
@@ -220,7 +222,7 @@ function spreadsheetDashboard({ turnover, absenteismo, horas_extras: extras, cus
       ${metric('Custo de turnover', brl(custos.total_sem_gupy), 'wallet', 'Simulação anual · Gupy')}
       ${metric('Saldo de horas extras', brl(extras.saldo_reais), 'clock', month(extras.competencia))}</div>
       <div style="margin-bottom:20px">${monthly}</div>
-      <div class="dashboard-grid">${costDetail}${extraDetail}</div>
+      <div class="dashboard-grid">${spreadsheetCostDetail(custos)}${extraDetail}</div>
       <div class="dashboard-grid">${roles}${salaryDetail}</div>`;
 }
 async function renderSpreadsheetMode(request) {
@@ -233,7 +235,7 @@ async function renderSpreadsheetMode(request) {
     `<button class="tab ${state.source === key ? 'active' : ''}" data-action="indicator-source" data-kind="${key}" aria-pressed="${state.source === key}">${title}</button>`).join('');
   if (state.source === 'elo') return false;
   $('#global-filters').hidden = true;
-  $('#view').innerHTML = spreadsheetDashboard(history.dados);
+  $('#view').innerHTML = state.page === 'custos' ? spreadsheetCostDetail(history.dados.custos) : spreadsheetDashboard(history.dados);
   return true;
 }
 async function renderDashboard(request) {
@@ -281,7 +283,7 @@ async function renderPage() {
   main.innerHTML = heading(actions) + (state.page === 'parametros' ? `<div class="tabs" aria-label="Tipos de parâmetros">${[['calculo', 'Horas extras'], ['custo', 'Custos'], ['jornada', 'Dias úteis'], ['efetivo', 'Efetivo inicial']].map(([key, title]) => `<button class="tab ${key === state.tab ? 'active' : ''}" data-action="tab" data-kind="${key}" aria-pressed="${key === state.tab}">${title}</button>`).join('')}</div>` : filters({ dates: !['colaboradores', 'cargos', 'departamentos'].includes(state.page), department: !['departamentos', 'auditoria'].includes(state.page) })) + '<div id="view" aria-busy="true">' + loading() + '</div>' + footer();
   try {
     validateRange();
-    if (['dashboard', 'indicadores'].includes(state.page)) {
+    if (['dashboard', 'indicadores', 'custos'].includes(state.page)) {
       main.insertAdjacentHTML('afterbegin', '<div id="spreadsheet-source" class="tabs" aria-label="Fonte dos indicadores" hidden></div>');
       if (await renderSpreadsheetMode(request)) return;
     }
