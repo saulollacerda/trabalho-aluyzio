@@ -10,7 +10,7 @@ const month = value => new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 const lastMonth = new Date(); lastMonth.setUTCDate(1); lastMonth.setUTCMonth(lastMonth.getUTCMonth() - 1);
 const firstMonth = new Date(lastMonth); firstMonth.setUTCMonth(firstMonth.getUTCMonth() - 5);
-const state = { user: null, csrf: '', page: 'dashboard', sources: {}, start: firstMonth.toISOString().slice(0, 7), end: lastMonth.toISOString().slice(0, 7), dept: '', pageNumber: 1, search: '', status: '', tab: 'calculo', lookups: {}, contract: null, rows: [], request: 0 };
+const state = { user: null, csrf: '', page: 'dashboard', sources: {}, absenceMonth: 11, start: firstMonth.toISOString().slice(0, 7), end: lastMonth.toISOString().slice(0, 7), dept: '', pageNumber: 1, search: '', status: '', tab: 'calculo', lookups: {}, contract: null, rows: [], request: 0 };
 const paths = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
@@ -193,6 +193,25 @@ function spreadsheetCosts(custos) {
     ${metric('Economia simulada', brl(custos.economia), 'chart', 'Diferença entre os cenários')}
     </div>${spreadsheetCostDetail(custos, false)}`;
 }
+function spreadsheetAbsences(data) {
+  const period = index => `${data.ano}-${String(index + 1).padStart(2, '0')}`;
+  const selected = data.mensal[state.absenceMonth];
+  const rows = (selected.colaboradores || []).map(person => [
+    person.nome, decimal(person.jornada_diaria), decimal(person.faltas, 0), decimal(person.minutos_atraso, 0),
+    decimal(person.jornada_mensal), decimal(person.horas_trabalhadas), percent(person.indice),
+  ]);
+  const detail = rows.length ? spreadsheetTable(`Absenteísmo individual · ${month(period(state.absenceMonth))}`, [
+    'Colaborador', 'Jornada diária (h)', 'Faltas', 'Atrasos (min)', 'Jornada mensal (h)', 'Horas trabalhadas', 'Índice individual',
+  ], rows) : note('A planilha importada tem apenas o índice consolidado para este mês.');
+  return `<div class="filters"><label for="spreadsheet-absence-month">Competência</label>
+    <select id="spreadsheet-absence-month" class="filter-input">${data.mensal.map((_, index) =>
+      `<option value="${index}" ${index === state.absenceMonth ? 'selected' : ''}>${escape(month(period(index)))}</option>`).join('')}</select></div>
+    <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))">
+    ${metric('Absenteísmo anual', percent(data.anual), 'calendar', String(data.ano), true)}
+    ${metric('Absenteísmo mensal', percent(selected.indice), 'chart', month(period(state.absenceMonth)))}
+    ${metric('Dias úteis', decimal(selected.dias_uteis, 0), 'calendar', month(period(state.absenceMonth)))}</div>
+    ${note('Totais mensais por colaborador da planilha de absenteísmo da Convenia.')}${detail}`;
+}
 function spreadsheetSeries(turnover, absenteismo) {
   const periods = new Map();
   for (const [key, source] of Object.entries({ turnover, absenteismo })) {
@@ -246,7 +265,12 @@ async function renderSpreadsheetMode(request) {
     `<button class="tab ${selected === key ? 'active' : ''}" data-action="indicator-source" data-kind="${key}" aria-pressed="${selected === key}">${title}</button>`).join('');
   if (selected === 'elo') return false;
   $('#global-filters').hidden = true;
-  $('#view').innerHTML = state.page === 'custos' ? spreadsheetCosts(history.dados.custos) : spreadsheetDashboard(history.dados);
+  const view = $('#view');
+  if (state.page === 'custos') view.innerHTML = spreadsheetCosts(history.dados.custos);
+  else if (state.page === 'ausencias') {
+    $('#main [data-action="create"]').hidden = true;
+    view.innerHTML = spreadsheetAbsences(history.dados.absenteismo);
+  } else view.innerHTML = spreadsheetDashboard(history.dados);
   return true;
 }
 async function renderDashboard(request) {
@@ -297,7 +321,7 @@ async function renderPage() {
   main.innerHTML = heading(actions) + (state.page === 'parametros' ? `<div class="tabs" aria-label="Tipos de parâmetros">${[['calculo', 'Horas extras'], ['custo', 'Custos'], ['jornada', 'Dias úteis'], ['efetivo', 'Efetivo inicial']].map(([key, title]) => `<button class="tab ${key === state.tab ? 'active' : ''}" data-action="tab" data-kind="${key}" aria-pressed="${key === state.tab}">${title}</button>`).join('')}</div>` : filters({ dates: !['colaboradores', 'cargos', 'departamentos'].includes(state.page), department: !['departamentos', 'auditoria'].includes(state.page) })) + '<div id="view" aria-busy="true">' + loading() + '</div>' + footer();
   try {
     validateRange();
-    if (['dashboard', 'indicadores', 'custos'].includes(state.page)) {
+    if (['dashboard', 'indicadores', 'custos', 'ausencias'].includes(state.page)) {
       main.insertAdjacentHTML('afterbegin', '<div id="spreadsheet-source" class="tabs" aria-label="Fonte dos indicadores" hidden></div>');
       if (await renderSpreadsheetMode(request)) return;
     }
@@ -452,7 +476,14 @@ document.addEventListener('submit', event => {
     try { validateRange(); state.pageNumber = 1; renderPage(); } catch (error) { Object.assign(state, previous); toast(error.message, true); }
   } else if (event.target.id === 'search-form') { event.preventDefault(); state.search = new FormData(event.target).get('search').trim(); state.pageNumber = 1; renderPage(); }
 });
-document.addEventListener('change', event => { if (event.target.id === 'status-filter') { state.status = event.target.value; state.pageNumber = 1; renderPage(); } });
+document.addEventListener('change', async event => {
+  if (event.target.id === 'status-filter') { state.status = event.target.value; state.pageNumber = 1; renderPage(); }
+  else if (event.target.id === 'spreadsheet-absence-month') {
+    state.absenceMonth = Number(event.target.value);
+    await renderPage();
+    $('#spreadsheet-absence-month')?.focus();
+  }
+});
 document.addEventListener('input', event => { if (event.target.name === 'search' && !event.target.value && state.search) { state.search = ''; state.pageNumber = 1; renderPage(); } });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('.app-shell.menu-open')) { $('.app-shell').classList.remove('menu-open'); $('.mobile-toggle').setAttribute('aria-expanded', 'false'); $('.mobile-toggle').focus(); } });
 window.addEventListener('hashchange', () => {

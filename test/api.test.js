@@ -140,6 +140,7 @@ test('API, banco relacional e fluxos de aceitação',async t=>{
     assert.equal((await app.inject({ method:'PUT',url:'/api/v1'+route,payload:data,headers:{ cookie } })).statusCode,403);
     const invalid={ ...data,turnover:{ ...data.turnover,mensal:[row] } };
     assert.equal((await request('PUT',route,invalid)).status,422);
+    assert.equal((await request('PUT',route+'/absenteismo',data.absenteismo)).status,409);
     const saved=await ok('PUT',route,data);
     assert.equal(saved.criado,true);
     assert.deepEqual(saved.dados,data);
@@ -152,6 +153,12 @@ test('API, banco relacional e fluxos de aceitação',async t=>{
     assert.deepEqual((await ok('GET',route)).dados,revised);
     const entries=(await ok('GET','/auditoria?entidade=planilhas_importadas')).itens;
     assert.equal(entries.length,2);
+    const person={ nome:'Pessoa Exemplo',jornada_diaria:7,minutos_atraso:20,faltas:1,jornada_mensal:154,horas_trabalhadas:146.6667,indice:4.76 };
+    const absenteismo={ ...data.absenteismo,mensal:data.absenteismo.mensal.map(month=>({ ...month,colaboradores:[person] })) };
+    const detailed=await ok('PUT',route+'/absenteismo',absenteismo);
+    assert.equal(detailed.criado,true);
+    assert.deepEqual((await ok('GET',route)).dados,{ ...revised,absenteismo });
+    assert.equal((await ok('PUT',route+'/absenteismo',absenteismo)).criado,false);
     assert.ok(!(await ok('GET','/indicadores/historico?page_size=100')).itens.some(item=>item.tipo==='planilhas_importadas'));
     const monthly=await ok('GET','/indicadores/turnover?periodo=2026-10');
     assert.equal(monthly.valor,'66.67');

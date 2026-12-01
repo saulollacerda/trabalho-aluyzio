@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ensure } from '../domain/errors.js';
 import { periodBounds } from './indicators.js';
 import { audit } from './operations.js';
 
@@ -13,6 +14,12 @@ const present = row => ({ dados: row?.detalhes ?? null, importado_em: row?.calcu
 
 export async function spreadsheetHistory(r) {
   return present(await r.one('SELECT detalhes,calculado_em ' + selectLatest, source));
+}
+
+export async function saveSpreadsheetAbsence(r, user, absenteismo) {
+  const { dados } = await spreadsheetHistory(r);
+  ensure(dados, 'Importe o histórico consolidado antes de atualizar o absenteísmo.', {}, 409);
+  return saveSpreadsheetHistory(r, user, { ...dados, absenteismo });
 }
 
 export async function saveSpreadsheetHistory(r, user, data) {

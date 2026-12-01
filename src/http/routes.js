@@ -3,7 +3,7 @@ import { ensure, found } from '../domain/errors.js';
 import { salaryMean, D } from '../domain/calculations.js';
 import * as op from '../services/operations.js';
 import * as ind from '../services/indicators.js';
-import { saveSpreadsheetHistory, spreadsheetHistory } from '../services/spreadsheetHistory.js';
+import { saveSpreadsheetAbsence, saveSpreadsheetHistory, spreadsheetHistory } from '../services/spreadsheetHistory.js';
 import { login, logout } from './auth.js';
 
 export function registerRoutes(app, db) {
@@ -104,6 +104,9 @@ export function registerRoutes(app, db) {
   route('PUT','/indicadores/planilhas','09 • Indicadores','Importar valores consolidados das planilhas', {
     body:s.spreadsheetHistory, description:'Informe os valores exibidos nas planilhas. As séries mensais vão de janeiro a dezembro e os índices usam pontos percentuais. Importações idênticas reutilizam a versão vigente.',
   },(r,req) => saveSpreadsheetHistory(r,req.user,req.body));
+  route('PUT','/indicadores/planilhas/absenteismo','09 • Indicadores','Atualizar absenteísmo da planilha', {
+    body:s.spreadsheetAbsence, description:'Importe totais mensais e indicadores individuais. Informe os meses de janeiro a dezembro na ordem da planilha.',
+  },(r,req) => saveSpreadsheetAbsence(r,req.user,req.body));
   route('GET','/dashboard','10 • Dashboard','Consultar série mensal consolidada', { query:{ ...s.dates,departamento_id:s.uuid },requiredQuery:['data_inicio','data_fim'],requirements:['RF25','RF26','RF27','RN07'],description:'Use meses completos, até 12 meses. Exemplo: 2026-10-01 a 2026-10-31. Nenhum índice operacional é digitado diretamente.' },(r,req) => ind.dashboard(r,req.query));
   route('GET','/auditoria','11 • Auditoria','Consultar quem alterou e quais campos', { query:{ ...s.paging,...s.dates,entidade:s.text(50) },requirements:['RNF09'],description:'Registra autor, entidade, campos e momento. Não expõe senhas, tokens nem conteúdo do motivo.' },(r,req) => op.list(r,'auditoria',req.query));
 }

@@ -33,14 +33,25 @@ const year = integer(1900, 2100);
 const count = integer(0, 1000000);
 const rate = number(0, 1000000);
 const cost = number(0, 100000000000);
+const spreadsheetAbsencePerson = allFields({
+  nome: text(160), jornada_diaria: number(0, 24),
+  minutos_atraso: count, faltas: integer(0, 31),
+  jornada_mensal: number(0, 744), horas_trabalhadas: number(0, 744),
+  indice: number(0, 100),
+});
+export const spreadsheetAbsence = allFields({
+  ano: year, anual: number(0, 100),
+  mensal: annualSeries(object({
+    dias_uteis: integer(0, 31), indice: number(0, 100),
+    colaboradores: { type: 'array', maxItems: 500, items: spreadsheetAbsencePerson },
+  }, ['dias_uteis', 'indice'])),
+});
 export const spreadsheetHistory = allFields({
   turnover: allFields({ ano: year, anual: rate, mensal: annualSeries(allFields({
     efetivo: count, voluntario: rate, involuntario: rate, total: rate,
     saidas_voluntarias: count, saidas_involuntarias: count, entradas_experiencia: count,
   })) }),
-  absenteismo: allFields({ ano: year, anual: number(0, 100), mensal: annualSeries(allFields({
-    dias_uteis: integer(0, 31), indice: number(0, 100),
-  })) }),
+  absenteismo: spreadsheetAbsence,
   horas_extras: allFields({
     competencia: { type: 'string', pattern: '^(19[0-9]{2}|20[0-9]{2}|2100)-(0[1-9]|1[0-2])$' },
     horas_trabalhadas: number(0, 1000000), saldo_horas: number(-1000000, 1000000),
