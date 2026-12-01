@@ -13718,13 +13718,967 @@
         }
       }
     },
+    "/api/v1/indicadores/planilhas": {
+      "get": {
+        "summary": "Consultar o histórico consolidado importado",
+        "tags": [
+          "09 • Indicadores"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-requisitos": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Importar valores consolidados das planilhas",
+        "tags": [
+          "09 • Indicadores"
+        ],
+        "description": "Informe os valores exibidos nas planilhas. As séries mensais vão de janeiro a dezembro e os índices usam pontos percentuais. Importações idênticas reutilizam a versão vigente.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "turnover": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "ano": {
+                        "type": "integer",
+                        "minimum": 1900,
+                        "maximum": 2100
+                      },
+                      "anual": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "mensal": {
+                        "type": "array",
+                        "minItems": 12,
+                        "maxItems": 12,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "efetivo": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "voluntario": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "involuntario": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "total": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "saidas_voluntarias": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "saidas_involuntarias": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "entradas_experiencia": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            }
+                          },
+                          "required": [
+                            "efetivo",
+                            "voluntario",
+                            "involuntario",
+                            "total",
+                            "saidas_voluntarias",
+                            "saidas_involuntarias",
+                            "entradas_experiencia"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "ano",
+                      "anual",
+                      "mensal"
+                    ]
+                  },
+                  "absenteismo": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "ano": {
+                        "type": "integer",
+                        "minimum": 1900,
+                        "maximum": 2100
+                      },
+                      "anual": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "mensal": {
+                        "type": "array",
+                        "minItems": 12,
+                        "maxItems": 12,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "dias_uteis": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 31
+                            },
+                            "indice": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          },
+                          "required": [
+                            "dias_uteis",
+                            "indice"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "ano",
+                      "anual",
+                      "mensal"
+                    ]
+                  },
+                  "horas_extras": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "competencia": {
+                        "type": "string",
+                        "pattern": "^(19[0-9]{2}|20[0-9]{2}|2100)-(0[1-9]|1[0-2])$"
+                      },
+                      "horas_trabalhadas": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "saldo_horas": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      "saldo_reais": {
+                        "type": "number",
+                        "minimum": -100000000000,
+                        "maximum": 100000000000
+                      }
+                    },
+                    "required": [
+                      "competencia",
+                      "horas_trabalhadas",
+                      "saldo_horas",
+                      "saldo_reais"
+                    ]
+                  },
+                  "custos": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "vaga_aberta": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "recrutamento": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "baixa_produtividade": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "adaptacao": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "total_sem_gupy": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "total_com_gupy": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "economia": {
+                        "type": "number",
+                        "minimum": -100000000000,
+                        "maximum": 100000000000
+                      }
+                    },
+                    "required": [
+                      "vaga_aberta",
+                      "recrutamento",
+                      "baixa_produtividade",
+                      "adaptacao",
+                      "total_sem_gupy",
+                      "total_com_gupy",
+                      "economia"
+                    ]
+                  },
+                  "salarios": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "pessoas": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "media": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "moda": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "minimo": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "maximo": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000000000
+                      },
+                      "cargos": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 100,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "nome": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "pessoas": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "participacao": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "media_faixas": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100000000000
+                            }
+                          },
+                          "required": [
+                            "nome",
+                            "pessoas",
+                            "participacao",
+                            "media_faixas"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "pessoas",
+                      "media",
+                      "moda",
+                      "minimo",
+                      "maximo",
+                      "cargos"
+                    ]
+                  }
+                },
+                "required": [
+                  "turnover",
+                  "absenteismo",
+                  "horas_extras",
+                  "custos",
+                  "salarios"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-requisitos": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "erro": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "mensagem": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "campos": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "mensagem",
+                        "campos"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "erro"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/dashboard": {
       "get": {
         "summary": "Consultar série mensal consolidada",
         "tags": [
           "10 • Dashboard"
         ],
-        "description": "Use meses completos, até 12 meses. Exemplo: 2026-10-01 a 2026-10-31. Nenhum índice é digitado diretamente.",
+        "description": "Use meses completos, até 12 meses. Exemplo: 2026-10-01 a 2026-10-31. Nenhum índice operacional é digitado diretamente.",
         "parameters": [
           {
             "schema": {

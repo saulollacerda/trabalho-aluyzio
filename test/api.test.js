@@ -125,6 +125,37 @@ test('API, banco relacional e fluxos de aceitação',async t=>{
     assert.equal(res.series[0].turnover.valor,'66.67');
     assert.equal((await request('GET','/dashboard?data_inicio=2026-10-02&data_fim=2026-10-31')).status,422);
   });
+  await t.test('histórico importado guarda os valores originais com acesso restrito e sem misturar apurações',async()=>{
+    const route='/indicadores/planilhas';
+    assert.deepEqual(await ok('GET',route),{ dados:null,importado_em:null });
+    const row={ efetivo:57,voluntario:1.75,involuntario:0,total:1.75,saidas_voluntarias:1,saidas_involuntarias:0,entradas_experiencia:0 };
+    const data={
+      turnover:{ ano:2025,anual:69.39,mensal:Array(12).fill(row) },
+      absenteismo:{ ano:2025,anual:3.71,mensal:Array(12).fill({ dias_uteis:22,indice:4.65 }) },
+      horas_extras:{ competencia:'2022-06',horas_trabalhadas:222,saldo_horas:6,saldo_reais:54.55 },
+      custos:{ vaga_aberta:20,recrutamento:25,baixa_produtividade:5,adaptacao:7,total_sem_gupy:57,total_com_gupy:10,economia:47 },
+      salarios:{ pessoas:1,media:1500,moda:1500,minimo:1500,maximo:1500,cargos:[{ nome:'Analista',pessoas:1,participacao:100,media_faixas:2200 }] },
+    };
+    assert.equal((await app.inject('/api/v1'+route)).statusCode,401);
+    assert.equal((await app.inject({ method:'PUT',url:'/api/v1'+route,payload:data,headers:{ cookie } })).statusCode,403);
+    const invalid={ ...data,turnover:{ ...data.turnover,mensal:[row] } };
+    assert.equal((await request('PUT',route,invalid)).status,422);
+    const saved=await ok('PUT',route,data);
+    assert.equal(saved.criado,true);
+    assert.deepEqual(saved.dados,data);
+    const repeated=await ok('PUT',route,data);
+    assert.equal(repeated.criado,false);
+    assert.equal(repeated.importado_em,saved.importado_em);
+    assert.deepEqual((await ok('GET',route)).dados,data);
+    const revised={ ...data,custos:{ ...data.custos,economia:46 } };
+    assert.equal((await ok('PUT',route,revised)).criado,true);
+    assert.deepEqual((await ok('GET',route)).dados,revised);
+    const entries=(await ok('GET','/auditoria?entidade=planilhas_importadas')).itens;
+    assert.equal(entries.length,2);
+    assert.ok(!(await ok('GET','/indicadores/historico?page_size=100')).itens.some(item=>item.tipo==='planilhas_importadas'));
+    const monthly=await ok('GET','/indicadores/turnover?periodo=2026-10');
+    assert.equal(monthly.valor,'66.67');
+  });
   await t.test('transações: concorrência não cria dois custos para uma saída',async()=>{
     const exit=await ok('POST','/movimentacoes',{ colaborador_id:ids.extra,tipo:'saida',data:'2026-10-22',classificacao:'involuntario' },201);
     const results=await Promise.all([request('POST',`/movimentacoes/${exit.id}/custos`,{}),request('POST',`/movimentacoes/${exit.id}/custos`,{})]);

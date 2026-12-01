@@ -134,12 +134,13 @@ export async function indicator(r, tipo, periodo, department, force = false) {
   return present(row);
 }
 export async function history(r, q) {
-  const args = [], where = [];
+  const args = [[...Object.values(typeNames), 'turnover_voluntario', 'turnover_involuntario']];
+  const where = ['tipo = ANY($1::text[])'];
   for (const [key, op, value] of [['tipo','=',q.tipo],['periodo_inicio','>=',q.data_inicio],['periodo_fim','<=',q.data_fim],
     ['departamento_id','=',q.departamento_id],['versao_regra','=',q.versao_regra]]) {
     if (value !== undefined) { args.push(value); where.push(`${key}${op}$${args.length}`); }
   }
-  const filter = where.length ? ' WHERE ' + where.join(' AND ') : '';
+  const filter = ' WHERE ' + where.join(' AND ');
   const total = Number((await r.one('SELECT count(*) AS n FROM indicador' + filter, args)).n);
   const page = q.page ?? 1, size = q.page_size ?? 20;
   const rows = await r.query('SELECT * FROM indicador' + filter + ` ORDER BY calculado_em DESC,id LIMIT $${args.length+1} OFFSET $${args.length+2}`,

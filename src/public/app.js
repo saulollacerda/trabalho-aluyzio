@@ -10,7 +10,7 @@ const month = value => new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 const lastMonth = new Date(); lastMonth.setUTCDate(1); lastMonth.setUTCMonth(lastMonth.getUTCMonth() - 1);
 const firstMonth = new Date(lastMonth); firstMonth.setUTCMonth(firstMonth.getUTCMonth() - 5);
-const state = { user: null, csrf: '', page: 'dashboard', start: firstMonth.toISOString().slice(0, 7), end: lastMonth.toISOString().slice(0, 7), dept: '', pageNumber: 1, search: '', status: '', tab: 'calculo', lookups: {}, contract: null, rows: [], request: 0 };
+const state = { user: null, csrf: '', page: 'dashboard', source: 'planilhas', start: firstMonth.toISOString().slice(0, 7), end: lastMonth.toISOString().slice(0, 7), dept: '', pageNumber: 1, search: '', status: '', tab: 'calculo', lookups: {}, contract: null, rows: [], request: 0 };
 const paths = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
@@ -166,6 +166,76 @@ function trendChart(series) {
   const alt = series.map(row => `${month(row.periodo)}: turnover ${percent(row.turnover?.valor)}, absenteísmo ${percent(row.absenteismo?.valor)}`).join('. ');
   return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escape(alt)}">${lines}${curves}${series.map((row, index) => `<text x="${x(index)}" y="${height - 12}" text-anchor="middle">${escape(month(row.periodo))}</text>`).join('')}</svg>`;
 }
+function spreadsheetTable(title, headers, rows) {
+  return `<section class="panel"><div class="panel-header"><h2>${escape(title)}</h2></div><div class="table-wrap">
+    <table><thead><tr>${headers.map(header => `<th scope="col">${escape(header)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row => `<tr>${row.map(value => `<td>${escape(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    </div></section>`;
+}
+function spreadsheetFigures(title, rows) {
+  return spreadsheetTable(title, ['Indicador', 'Valor na planilha'], rows);
+}
+function spreadsheetSeries(turnover, absenteismo) {
+  const periods = new Map();
+  for (const [key, source] of Object.entries({ turnover, absenteismo })) {
+    source.mensal.forEach((value, index) => {
+      const periodo = `${source.ano}-${String(index + 1).padStart(2, '0')}`;
+      const point = periods.get(periodo) || { periodo };
+      point[key] = value;
+      periods.set(periodo, point);
+    });
+  }
+  return [...periods.values()].sort((a, b) => a.periodo.localeCompare(b.periodo));
+}
+function spreadsheetDashboard({ turnover, absenteismo, horas_extras: extras, custos, salarios }) {
+  const periods = spreadsheetSeries(turnover, absenteismo);
+  const year = turnover.ano === absenteismo.ano ? turnover.ano : null;
+  const monthly = spreadsheetTable(year ? `Série mensal de ${year}` : 'Série mensal', [
+    'Competência', 'Efetivo', 'Saídas voluntárias', 'Saídas involuntárias', 'Entradas em experiência',
+    'Turnover geral', 'Turnover voluntário', 'Turnover involuntário', 'Dias úteis', 'Absenteísmo',
+  ], periods.map(({ periodo, turnover: t, absenteismo: a }) => [
+    month(periodo), decimal(t?.efetivo, 0), decimal(t?.saidas_voluntarias, 0), decimal(t?.saidas_involuntarias, 0),
+    decimal(t?.entradas_experiencia, 0), t ? percent(t.total) : '—', t ? percent(t.voluntario) : '—',
+    t ? percent(t.involuntario) : '—', decimal(a?.dias_uteis, 0), a ? percent(a.indice) : '—',
+  ]));
+  const costDetail = spreadsheetFigures('Custo de turnover · Simulação Gupy', [
+    ['Vaga em aberto', brl(custos.vaga_aberta)], ['Recrutamento', brl(custos.recrutamento)],
+    ['Baixa produtividade', brl(custos.baixa_produtividade)], ['Adaptação', brl(custos.adaptacao)],
+    ['Total sem a Gupy', brl(custos.total_sem_gupy)], ['Total com a Gupy', brl(custos.total_com_gupy)],
+    ['Economia simulada', brl(custos.economia)],
+  ]);
+  const extraDetail = spreadsheetFigures(`Horas extras · ${month(extras.competencia)}`, [
+    ['Horas trabalhadas', decimal(extras.horas_trabalhadas) + ' h'],
+    ['Saldo em horas', decimal(extras.saldo_horas) + ' h'], ['Saldo em reais', brl(extras.saldo_reais)],
+  ]);
+  const salaryDetail = spreadsheetFigures('Resumo salarial', [
+    ['Pessoas na planilha', decimal(salarios.pessoas, 0)], ['Média salarial', brl(salarios.media)],
+    ['Salário mais comum', brl(salarios.moda)], ['Menor salário', brl(salarios.minimo)], ['Maior salário', brl(salarios.maximo)],
+  ]);
+  const roles = spreadsheetTable('Resumo por cargo', ['Cargo', 'Pessoas', 'Participação', 'Média das faixas na planilha'],
+    salarios.cargos.map(cargo => [cargo.nome, decimal(cargo.pessoas, 0), percent(cargo.participacao), brl(cargo.media_faixas)]));
+  return note('Valores consolidados das planilhas originais. Cada indicador mostra o período ou a simulação da sua fonte.')
+    + `<div class="metrics">${metric('Turnover anual', percent(turnover.anual), 'arrows', String(turnover.ano), true)}
+      ${metric('Absenteísmo anual', percent(absenteismo.anual), 'calendar', String(absenteismo.ano))}
+      ${metric('Custo de turnover', brl(custos.total_sem_gupy), 'wallet', 'Simulação anual · Gupy')}
+      ${metric('Saldo de horas extras', brl(extras.saldo_reais), 'clock', month(extras.competencia))}</div>
+      <div style="margin-bottom:20px">${monthly}</div>
+      <div class="dashboard-grid">${costDetail}${extraDetail}</div>
+      <div class="dashboard-grid">${roles}${salaryDetail}</div>`;
+}
+async function renderSpreadsheetMode(request) {
+  const history = await api('/indicadores/planilhas');
+  if (request !== state.request) return true;
+  if (!history.dados) return false;
+  const source = $('#spreadsheet-source');
+  source.hidden = false;
+  source.innerHTML = [['planilhas', 'Planilhas importadas'], ['elo', 'Registros do Elo']].map(([key, title]) =>
+    `<button class="tab ${state.source === key ? 'active' : ''}" data-action="indicator-source" data-kind="${key}" aria-pressed="${state.source === key}">${title}</button>`).join('');
+  if (state.source === 'elo') return false;
+  $('#global-filters').hidden = true;
+  $('#view').innerHTML = spreadsheetDashboard(history.dados);
+  return true;
+}
 async function renderDashboard(request) {
   const [dashboard, people] = await Promise.all([api('/dashboard?' + new URLSearchParams(bounds())), api('/colaboradores?' + new URLSearchParams({ page_size: 5, ...(state.dept ? { departamento_id: state.dept } : {}) }))]);
   if (request !== state.request) return;
@@ -211,6 +281,10 @@ async function renderPage() {
   main.innerHTML = heading(actions) + (state.page === 'parametros' ? `<div class="tabs" aria-label="Tipos de parâmetros">${[['calculo', 'Horas extras'], ['custo', 'Custos'], ['jornada', 'Dias úteis'], ['efetivo', 'Efetivo inicial']].map(([key, title]) => `<button class="tab ${key === state.tab ? 'active' : ''}" data-action="tab" data-kind="${key}" aria-pressed="${key === state.tab}">${title}</button>`).join('')}</div>` : filters({ dates: !['colaboradores', 'cargos', 'departamentos'].includes(state.page), department: !['departamentos', 'auditoria'].includes(state.page) })) + '<div id="view" aria-busy="true">' + loading() + '</div>' + footer();
   try {
     validateRange();
+    if (['dashboard', 'indicadores'].includes(state.page)) {
+      main.insertAdjacentHTML('afterbegin', '<div id="spreadsheet-source" class="tabs" aria-label="Fonte dos indicadores" hidden></div>');
+      if (await renderSpreadsheetMode(request)) return;
+    }
     if (state.page === 'dashboard') await renderDashboard(request);
     else if (state.page === 'custos') await renderCosts(request);
     else if (state.page === 'indicadores') await renderIndicators(request);
@@ -349,6 +423,7 @@ document.addEventListener('click', async event => {
     else if (action === 'close-dialog') dialog.close();
     else if (action === 'previous' || action === 'next') { state.pageNumber += action === 'next' ? 1 : -1; await renderPage(); }
     else if (action === 'tab') { state.tab = button.dataset.kind; state.pageNumber = 1; await renderPage(); }
+    else if (action === 'indicator-source') { state.source = button.dataset.kind; await renderPage(); }
     else if (action === 'export') await exportCsv();
     else if (action === 'indicator-detail') openDialog('Memória de cálculo', label(button.dataset.kind) + ' · ' + month(state.end), '<div class="dialog-body">' + detailTree(state.indicators[button.dataset.kind]) + '</div>');
     else if (action === 'recalculate') { button.disabled = true; await api('/indicadores/recalcular', { method: 'POST', body: { tipo: button.dataset.kind, periodo: state.end, ...(state.dept ? { departamento_id: state.dept } : {}) } }); toast('Novo cálculo registrado. O histórico anterior foi preservado.'); await renderPage(); }

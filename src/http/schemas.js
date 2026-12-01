@@ -26,5 +26,32 @@ export const costParameter = { versao: text(30,'custo-v1'), vigencia_inicio: dat
   rs_pessoas: integer(0,10000,5), rs_percentual_tempo: amount('0.70'), rs_salario_medio: amount('2500.00'),
   ferramentas_ano: amount('20000.00'), consultorias_ano: amount('0.00'), infraestrutura_ano: amount('5000.00'),
   saidas_previstas_ano: integer(1,1000000,50) };
+const allFields = properties => object(properties, Object.keys(properties));
+const number = (minimum, maximum) => ({ type: 'number', minimum, maximum });
+const annualSeries = items => ({ type: 'array', minItems: 12, maxItems: 12, items });
+const year = integer(1900, 2100);
+const count = integer(0, 1000000);
+const rate = number(0, 1000000);
+const cost = number(0, 100000000000);
+export const spreadsheetHistory = allFields({
+  turnover: allFields({ ano: year, anual: rate, mensal: annualSeries(allFields({
+    efetivo: count, voluntario: rate, involuntario: rate, total: rate,
+    saidas_voluntarias: count, saidas_involuntarias: count, entradas_experiencia: count,
+  })) }),
+  absenteismo: allFields({ ano: year, anual: number(0, 100), mensal: annualSeries(allFields({
+    dias_uteis: integer(0, 31), indice: number(0, 100),
+  })) }),
+  horas_extras: allFields({
+    competencia: { type: 'string', pattern: '^(19[0-9]{2}|20[0-9]{2}|2100)-(0[1-9]|1[0-2])$' },
+    horas_trabalhadas: number(0, 1000000), saldo_horas: number(-1000000, 1000000),
+    saldo_reais: number(-100000000000, 100000000000),
+  }),
+  custos: allFields({ vaga_aberta: cost, recrutamento: cost, baixa_produtividade: cost,
+    adaptacao: cost, total_sem_gupy: cost, total_com_gupy: cost, economia: number(-100000000000, 100000000000) }),
+  salarios: allFields({ pessoas: count, media: cost, moda: cost, minimo: cost, maximo: cost, cargos: {
+    type: 'array', minItems: 1, maxItems: 100,
+    items: allFields({ nome: text(120), pessoas: count, participacao: number(0, 100), media_faixas: cost }),
+  } }),
+});
 export const anyObject = { type: 'object', additionalProperties: true };
 export const errorResponse = object({ erro: object({ codigo: text(), mensagem: text(2000), campos: { type: 'object', additionalProperties: { type: 'string' } } }, ['codigo','mensagem','campos']) }, ['erro']);

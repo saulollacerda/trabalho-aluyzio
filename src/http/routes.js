@@ -3,6 +3,7 @@ import { ensure, found } from '../domain/errors.js';
 import { salaryMean, D } from '../domain/calculations.js';
 import * as op from '../services/operations.js';
 import * as ind from '../services/indicators.js';
+import { saveSpreadsheetHistory, spreadsheetHistory } from '../services/spreadsheetHistory.js';
 import { login, logout } from './auth.js';
 
 export function registerRoutes(app, db) {
@@ -99,6 +100,10 @@ export function registerRoutes(app, db) {
   route('GET','/indicadores/horas-extras','09 • Indicadores','Totalizar horas extras', { query:{ ...s.dates,departamento_id:s.uuid,colaborador_id:s.uuid } },async(r,req) => ({ totais:(await op.overtimeQuery(r,req.query)).totais }));
   route('POST','/indicadores/recalcular','09 • Indicadores','Criar novo snapshot e preservar os anteriores', { body:s.object({ tipo:s.choice(['turnover','absenteismo','custos','horas-extras']),periodo:s.period,departamento_id:s.uuid },['tipo','periodo']),status:201,requirements:['RN07','RN08','RNF10'] },(r,req) => ind.indicator(r,req.body.tipo,req.body.periodo,req.body.departamento_id,true));
   route('GET','/indicadores/historico','09 • Indicadores','Consultar snapshots e memória de cálculo', { query:{ ...s.paging,...s.dates,tipo:s.choice(['turnover_geral','turnover_voluntario','turnover_involuntario','custo_turnover','absenteismo','horas_extras']),departamento_id:s.uuid,versao_regra:s.text(50) },requirements:['RF14','RF24','RNF10'] },(r,req) => ind.history(r,req.query));
-  route('GET','/dashboard','10 • Dashboard','Consultar série mensal consolidada', { query:{ ...s.dates,departamento_id:s.uuid },requiredQuery:['data_inicio','data_fim'],requirements:['RF25','RF26','RF27','RN07'],description:'Use meses completos, até 12 meses. Exemplo: 2026-10-01 a 2026-10-31. Nenhum índice é digitado diretamente.' },(r,req) => ind.dashboard(r,req.query));
+  route('GET','/indicadores/planilhas','09 • Indicadores','Consultar o histórico consolidado importado', {},r => spreadsheetHistory(r));
+  route('PUT','/indicadores/planilhas','09 • Indicadores','Importar valores consolidados das planilhas', {
+    body:s.spreadsheetHistory, description:'Informe os valores exibidos nas planilhas. As séries mensais vão de janeiro a dezembro e os índices usam pontos percentuais. Importações idênticas reutilizam a versão vigente.',
+  },(r,req) => saveSpreadsheetHistory(r,req.user,req.body));
+  route('GET','/dashboard','10 • Dashboard','Consultar série mensal consolidada', { query:{ ...s.dates,departamento_id:s.uuid },requiredQuery:['data_inicio','data_fim'],requirements:['RF25','RF26','RF27','RN07'],description:'Use meses completos, até 12 meses. Exemplo: 2026-10-01 a 2026-10-31. Nenhum índice operacional é digitado diretamente.' },(r,req) => ind.dashboard(r,req.query));
   route('GET','/auditoria','11 • Auditoria','Consultar quem alterou e quais campos', { query:{ ...s.paging,...s.dates,entidade:s.text(50) },requirements:['RNF09'],description:'Registra autor, entidade, campos e momento. Não expõe senhas, tokens nem conteúdo do motivo.' },(r,req) => op.list(r,'auditoria',req.query));
 }
