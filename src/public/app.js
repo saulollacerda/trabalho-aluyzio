@@ -10,7 +10,7 @@ const month = value => new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 const lastMonth = new Date(); lastMonth.setUTCDate(1); lastMonth.setUTCMonth(lastMonth.getUTCMonth() - 1);
 const firstMonth = new Date(lastMonth); firstMonth.setUTCMonth(firstMonth.getUTCMonth() - 5);
-const state = { user: null, csrf: '', page: 'dashboard', source: 'planilhas', start: firstMonth.toISOString().slice(0, 7), end: lastMonth.toISOString().slice(0, 7), dept: '', pageNumber: 1, search: '', status: '', tab: 'calculo', lookups: {}, contract: null, rows: [], request: 0 };
+const state = { user: null, csrf: '', page: 'dashboard', sources: {}, start: firstMonth.toISOString().slice(0, 7), end: lastMonth.toISOString().slice(0, 7), dept: '', pageNumber: 1, search: '', status: '', tab: 'calculo', lookups: {}, contract: null, rows: [], request: 0 };
 const paths = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
@@ -175,13 +175,23 @@ function spreadsheetTable(title, headers, rows) {
 function spreadsheetFigures(title, rows) {
   return spreadsheetTable(title, ['Indicador', 'Valor na planilha'], rows);
 }
-function spreadsheetCostDetail(custos) {
-  return spreadsheetFigures('Custo de turnover · Simulação anual Gupy', [
+function spreadsheetCostDetail(custos, showTotals = true) {
+  const totals = [
     ['Total sem a Gupy', brl(custos.total_sem_gupy)], ['Total com a Gupy', brl(custos.total_com_gupy)],
-    ['Economia simulada', brl(custos.economia)], ['Vaga em aberto', brl(custos.vaga_aberta)],
+    ['Economia simulada', brl(custos.economia)],
+  ];
+  return spreadsheetFigures('Custo de turnover · Simulação anual Gupy', [
+    ...(showTotals ? totals : []), ['Vaga em aberto', brl(custos.vaga_aberta)],
     ['Recrutamento', brl(custos.recrutamento)], ['Baixa produtividade', brl(custos.baixa_produtividade)],
     ['Adaptação', brl(custos.adaptacao)],
   ]);
+}
+function spreadsheetCosts(custos) {
+  return `<div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))">
+    ${metric('Total sem a Gupy', brl(custos.total_sem_gupy), 'wallet', 'Simulação anual', true)}
+    ${metric('Total com a Gupy', brl(custos.total_com_gupy), 'wallet', 'Simulação anual')}
+    ${metric('Economia simulada', brl(custos.economia), 'chart', 'Diferença entre os cenários')}
+    </div>${spreadsheetCostDetail(custos, false)}`;
 }
 function spreadsheetSeries(turnover, absenteismo) {
   const periods = new Map();
@@ -230,12 +240,13 @@ async function renderSpreadsheetMode(request) {
   if (request !== state.request) return true;
   if (!history.dados) return false;
   const source = $('#spreadsheet-source');
+  const selected = state.sources[state.page] || 'planilhas';
   source.hidden = false;
   source.innerHTML = [['planilhas', 'Planilhas importadas'], ['elo', 'Registros do Elo']].map(([key, title]) =>
-    `<button class="tab ${state.source === key ? 'active' : ''}" data-action="indicator-source" data-kind="${key}" aria-pressed="${state.source === key}">${title}</button>`).join('');
-  if (state.source === 'elo') return false;
+    `<button class="tab ${selected === key ? 'active' : ''}" data-action="indicator-source" data-kind="${key}" aria-pressed="${selected === key}">${title}</button>`).join('');
+  if (selected === 'elo') return false;
   $('#global-filters').hidden = true;
-  $('#view').innerHTML = state.page === 'custos' ? spreadsheetCostDetail(history.dados.custos) : spreadsheetDashboard(history.dados);
+  $('#view').innerHTML = state.page === 'custos' ? spreadsheetCosts(history.dados.custos) : spreadsheetDashboard(history.dados);
   return true;
 }
 async function renderDashboard(request) {
@@ -256,6 +267,9 @@ async function renderCosts(request) {
   const [data, exits] = await Promise.all([api('/indicadores/custos?' + new URLSearchParams({ ...bounds(), page: state.pageNumber, page_size: 10 })), api('/movimentacoes?' + new URLSearchParams({ ...bounds(), tipo: 'saida', page: state.pageNumber, page_size: 10 }))]);
   if (request !== state.request) return;
   $('#view').innerHTML = `<div class="metrics">${metric('Custo de turnover', brl(data.custo_total), 'wallet', 'Acumulado no período', true)}${metric('Desligamentos', decimal(exits.total, 0), 'arrows', 'Saídas no período selecionado')}${metric('Meses com custos', decimal(data.evolucao.length, 0), 'calendar', 'Com custos associados')}${metric('Média por mês com custo', data.evolucao.length ? brl(Number(data.custo_total) / data.evolucao.length) : '—', 'chart', 'Total ÷ meses com custos')}</div>${note('Os custos são associados a cada desligamento. Use o botão de custo na linha para consultar a memória de cálculo ou calcular um custo ainda não registrado.')}<section class="panel" style="margin-bottom:20px"><div class="panel-toolbar"><h2>Evolução dos custos</h2></div>${data.evolucao.length ? `<div class="table-wrap"><table><thead><tr><th scope="col">Mês</th><th scope="col">Custo de turnover</th></tr></thead><tbody>${data.evolucao.map(row => `<tr><td>${escape(month(row.periodo))}</td><td><strong>${brl(row.custo_total)}</strong></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><p>Sem custos registrados no período.</p></div>'}</section>${table({ ...configs.movimentacoes, columns: ['colaborador_id', 'data', 'classificacao'] }, exits)}`;
+  if (!data.evolucao.length && !$('#spreadsheet-source').hidden) {
+    $('#view .panel-toolbar').insertAdjacentHTML('beforeend', '<button class="btn secondary" data-action="indicator-source" data-kind="planilhas">Ver simulação Gupy</button>');
+  }
   // Costs uses the same exit actions as the movement screen.
   document.querySelectorAll('[data-action="detail"]').forEach(button => { button.dataset.action = 'cost'; });
 }
@@ -425,7 +439,7 @@ document.addEventListener('click', async event => {
     else if (action === 'close-dialog') dialog.close();
     else if (action === 'previous' || action === 'next') { state.pageNumber += action === 'next' ? 1 : -1; await renderPage(); }
     else if (action === 'tab') { state.tab = button.dataset.kind; state.pageNumber = 1; await renderPage(); }
-    else if (action === 'indicator-source') { state.source = button.dataset.kind; await renderPage(); }
+    else if (action === 'indicator-source') { state.sources[state.page] = button.dataset.kind; await renderPage(); }
     else if (action === 'export') await exportCsv();
     else if (action === 'indicator-detail') openDialog('Memória de cálculo', label(button.dataset.kind) + ' · ' + month(state.end), '<div class="dialog-body">' + detailTree(state.indicators[button.dataset.kind]) + '</div>');
     else if (action === 'recalculate') { button.disabled = true; await api('/indicadores/recalcular', { method: 'POST', body: { tipo: button.dataset.kind, periodo: state.end, ...(state.dept ? { departamento_id: state.dept } : {}) } }); toast('Novo cálculo registrado. O histórico anterior foi preservado.'); await renderPage(); }
