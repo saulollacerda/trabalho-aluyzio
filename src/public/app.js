@@ -224,6 +224,22 @@ function spreadsheetSeries(turnover, absenteismo) {
   }
   return [...periods.values()].sort((a, b) => a.periodo.localeCompare(b.periodo));
 }
+function spreadsheetOvertime(extras) {
+  return spreadsheetFigures(`Horas extras · ${month(extras.competencia)}`, [
+    ['Horas trabalhadas', decimal(extras.horas_trabalhadas) + ' h'],
+    ['Saldo em horas', decimal(extras.saldo_horas) + ' h'], ['Saldo em reais', brl(extras.saldo_reais)],
+  ]);
+}
+function spreadsheetMovements(turnover) {
+  const rows = turnover.mensal.map((row, index) => [
+    month(turnover.ano + '-' + String(index + 1).padStart(2, '0')),
+    row.entradas_experiencia, row.saidas_voluntarias, row.saidas_involuntarias,
+    row.saidas_voluntarias + row.saidas_involuntarias, row.efetivo,
+  ]);
+  return spreadsheetTable('Movimentações mensais · Convenia · ' + turnover.ano, [
+    'Competência', 'Entradas em experiência', 'Saídas voluntárias', 'Saídas involuntárias', 'Total de saídas', 'Efetivo',
+  ], rows);
+}
 function spreadsheetDashboard({ turnover, absenteismo, horas_extras: extras, custos, salarios }) {
   const periods = spreadsheetSeries(turnover, absenteismo);
   const year = turnover.ano === absenteismo.ano ? turnover.ano : null;
@@ -235,10 +251,7 @@ function spreadsheetDashboard({ turnover, absenteismo, horas_extras: extras, cus
     decimal(t?.entradas_experiencia, 0), t ? percent(t.total) : '—', t ? percent(t.voluntario) : '—',
     t ? percent(t.involuntario) : '—', decimal(a?.dias_uteis, 0), a ? percent(a.indice) : '—',
   ]));
-  const extraDetail = spreadsheetFigures(`Horas extras · ${month(extras.competencia)}`, [
-    ['Horas trabalhadas', decimal(extras.horas_trabalhadas) + ' h'],
-    ['Saldo em horas', decimal(extras.saldo_horas) + ' h'], ['Saldo em reais', brl(extras.saldo_reais)],
-  ]);
+  const extraDetail = spreadsheetOvertime(extras);
   const salaryDetail = spreadsheetFigures('Resumo salarial', [
     ['Pessoas na planilha', decimal(salarios.pessoas, 0)], ['Média salarial', brl(salarios.media)],
     ['Salário mais comum', brl(salarios.moda)], ['Menor salário', brl(salarios.minimo)], ['Maior salário', brl(salarios.maximo)],
@@ -267,9 +280,11 @@ async function renderSpreadsheetMode(request) {
   $('#global-filters').hidden = true;
   const view = $('#view');
   if (state.page === 'custos') view.innerHTML = spreadsheetCosts(history.dados.custos);
-  else if (state.page === 'ausencias') {
+  else if (['ausencias', 'horas-extras', 'movimentacoes'].includes(state.page)) {
     $('#main [data-action="create"]').hidden = true;
-    view.innerHTML = spreadsheetAbsences(history.dados.absenteismo);
+    if (state.page === 'horas-extras') view.innerHTML = spreadsheetOvertime(history.dados.horas_extras);
+    else if (state.page === 'movimentacoes') view.innerHTML = spreadsheetMovements(history.dados.turnover);
+    else view.innerHTML = spreadsheetAbsences(history.dados.absenteismo);
   } else view.innerHTML = spreadsheetDashboard(history.dados);
   return true;
 }
@@ -321,7 +336,7 @@ async function renderPage() {
   main.innerHTML = heading(actions) + (state.page === 'parametros' ? `<div class="tabs" aria-label="Tipos de parâmetros">${[['calculo', 'Horas extras'], ['custo', 'Custos'], ['jornada', 'Dias úteis'], ['efetivo', 'Efetivo inicial']].map(([key, title]) => `<button class="tab ${key === state.tab ? 'active' : ''}" data-action="tab" data-kind="${key}" aria-pressed="${key === state.tab}">${title}</button>`).join('')}</div>` : filters({ dates: !['colaboradores', 'cargos', 'departamentos'].includes(state.page), department: !['departamentos', 'auditoria'].includes(state.page) })) + '<div id="view" aria-busy="true">' + loading() + '</div>' + footer();
   try {
     validateRange();
-    if (['dashboard', 'indicadores', 'custos', 'ausencias'].includes(state.page)) {
+    if (['dashboard', 'indicadores', 'custos', 'ausencias', 'horas-extras', 'movimentacoes'].includes(state.page)) {
       main.insertAdjacentHTML('afterbegin', '<div id="spreadsheet-source" class="tabs" aria-label="Fonte dos indicadores" hidden></div>');
       if (await renderSpreadsheetMode(request)) return;
     }
